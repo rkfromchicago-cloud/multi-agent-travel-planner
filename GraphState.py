@@ -1,5 +1,5 @@
-import subprocess
 from typing import TypedDict, Annotated, List, Optional, Literal
+import json
 import operator
 from langchain.messages import AnyMessage
 from pydantic import BaseModel, Field
@@ -9,7 +9,7 @@ from langchain.messages import SystemMessage, ToolMessage, HumanMessage, AIMessa
 from DeepResearchAgent import itinerary_research_agent
 from FlightHotelSearchAgent import search_tools, flightHotelSearch_instructions
 from TravelScoutAgent import call_itinerary_research_agent, travel_scout_instructions
-from main import llm, internet_search
+from shared import llm, internet_search
 
 
 class AgentTask(BaseModel):
@@ -254,10 +254,10 @@ def run_tool_calls(last_message, tools_by_name):
         else:
             try:
                 observation = tool.invoke(tool_call["args"])
-                content = observation if isinstance(observation, str) else str(observation)
+                content = observation if isinstance(observation, str) else json.dumps(observation, default=str)
             except Exception as e:
                 content = f"Error running {tool_call['name']}: {e}"
-        results.append(ToolMessage(content=content, tool_call_id=tool_call["id"]))
+        results.append(ToolMessage(content=content, tool_call_id=tool_call["id"], name=tool_call["name"]))
     return results
 
 def search_agent_node(state: TravelPlannerState):
@@ -359,87 +359,6 @@ def should_continue_for_plannerAgent(state: TravelPlannerState):
 from typing import Literal
 from langgraph.graph import StateGraph, START, END
 
-def build_parallel_travel_agent():
-    """Build the graph with parallel execution support."""
-
-    builder = StateGraph(TravelPlannerState)
-
-    # Add nodes
-    builder.add_node("orchestrator", classify_query_parallel)
-    builder.add_node("search_agent_node", search_agent_node)
-    builder.add_node("planner_agent_node", planner_agent_node)
-    builder.add_node("search_tool_node", search_tool_node)
-    builder.add_node("planner_tool_node", planner_tool_node)
-    builder.add_node("synthesizer", synthesizer_node)
-
-    # Connect edges
-    builder.add_edge(START, "orchestrator")
-
-    # Router dispatches to agents via Send API (parallel execution)
-    builder.add_conditional_edges(
-        "orchestrator",
-        dispatch_to_agents,
-        ["search_agent_node", "planner_agent_node"]
-    )
-
-    # Search agent tool loop
-    builder.add_conditional_edges(
-        "search_agent_node",
-        should_continue_for_searchAgent,
-        ["search_tool_node", "synthesizer"]  # Go to synthesizer instead of END
-    )
-    builder.add_edge("search_tool_node", "search_agent_node")
-
-    # Planner agent tool loop
-    builder.add_conditional_edges(
-        "planner_agent_node",
-        should_continue_for_plannerAgent,
-        ["planner_tool_node", "synthesizer"]  # Go to synthesizer instead of END
-    )
-    builder.add_edge("planner_tool_node", "planner_agent_node")
-
-    # End after synthesis
-    builder.add_edge("synthesizer", END)
-
-    return builder.compile()
-
-# Compile the agent
-agent = build_parallel_travel_agent()
-
-# Show the agent
-from IPython.display import Image, display
-png_bytes = itinerary_research_agent.get_graph().draw_mermaid_png()
-with open("graph.png", "wb") as f:
-    f.write(png_bytes)
-subprocess.run(["open", "graph.png"])  # opens in Preview on macOS
-
-result = agent.invoke({
-        "user_query": "Plan a 5-day trip to Paris and find me flights from JFK to LHR for 1 adult only on 21 Jan 2026 (one way trip) & also let me know hotels for myself only (adult) from my lading to LHR to next day",
-        "messages": []
-    })
-
-# Print everything step by step
-print("=" * 60)
-print("USER QUERY:")
-print(result["user_query"])
-
-print("\n" + "=" * 60)
-print("TASKS DISPATCHED:")
-for task in result.get("tasks", []):
-    print(f"  • {task.source}: {task.user_query}")
-
-print("\n" + "=" * 60)
-print("AGENT RESULTS:")
-for r in result.get("agent_results", []):
-    print(f"\n[{r['agent'].upper()}]")
-    print("-" * 40)
-    print(r["result"][:50000] + "..." if len(r["result"]) > 500 else r["result"])
-
-print("\n" + "=" * 60)
-print("FINAL SYNTHESIZED RESPONSE:")
-print("=" * 60)
-print(result["final_answer"])
-
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain_core.runnables import RunnableConfig
@@ -494,54 +413,55 @@ def build_parallel_travel_agent():
 # Compile the agent
 agent = build_parallel_travel_agent()
 
-config = {"configurable": {"thread_id": "user-01"}}
+if __name__ == "__main__":
+    config = {"configurable": {"thread_id": "user-01"}}
 
-result = agent.invoke(
-    {
-        "user_query": "What is the best time to visit Jaipur?",
-        "messages": [],
-        "tasks": [],
-        "requires_synthesis": False,
-        "agent_results": [],
-        "final_answer": "",
-        "search_messages": [],
-        "planner_messages": [],
-    },
-    config=config
-)
+    result = agent.invoke(
+        {
+            "user_query": "What is the best time to visit Jaipur?",
+            "messages": [],
+            "tasks": [],
+            "requires_synthesis": False,
+            "agent_results": [],
+            "final_answer": "",
+            "search_messages": [],
+            "planner_messages": [],
+        },
+        config=config
+    )
 
-print(result['final_answer'])
-
-
-result = agent.invoke(
-    {
-        "user_query": "Major historical sites there (must visit kind of)",
-        "messages": [],
-        "tasks": [],
-        "requires_synthesis": False,
-        "agent_results": [],
-        "final_answer": "",
-        "search_messages": [],
-        "planner_messages": [],
-    },
-    config=config
-)
-
-print(result['final_answer'])
+    print(result['final_answer'])
 
 
-result = agent.invoke(
-    {
-        "user_query": "What all cities I can cover along with this tour (in nearby which should not take more than 2-3 days extra)",
-        "messages": [],
-        "tasks": [],
-        "requires_synthesis": False,
-        "agent_results": [],
-        "final_answer": "",
-        "search_messages": [],
-        "planner_messages": [],
-    },
-    config=config
-)
+    result = agent.invoke(
+        {
+            "user_query": "Major historical sites there (must visit kind of)",
+            "messages": [],
+            "tasks": [],
+            "requires_synthesis": False,
+            "agent_results": [],
+            "final_answer": "",
+            "search_messages": [],
+            "planner_messages": [],
+        },
+        config=config
+    )
 
-print(result['final_answer'])
+    print(result['final_answer'])
+
+
+    result = agent.invoke(
+        {
+            "user_query": "What all cities I can cover along with this tour (in nearby which should not take more than 2-3 days extra)",
+            "messages": [],
+            "tasks": [],
+            "requires_synthesis": False,
+            "agent_results": [],
+            "final_answer": "",
+            "search_messages": [],
+            "planner_messages": [],
+        },
+        config=config
+    )
+
+    print(result['final_answer'])

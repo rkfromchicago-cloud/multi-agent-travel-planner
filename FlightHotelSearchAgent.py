@@ -1,5 +1,5 @@
 # flightHotelSearch Agent Prompt
-from main import llm, search_flights, search_hotels
+from shared import llm, search_flights, search_hotels
 
 flightHotelSearch_instructions = """You are a travel search agent specializing in flight and hotel discovery.
 You are responsible for handling flight-only, hotel-only, and combined flight + hotel requests.
@@ -100,14 +100,15 @@ search_agent = create_agent(
     # middleware=[dynamic_model_selection]
 )
 
-search_result = search_agent.invoke({"messages": [{"role": "user", "content": "Find me flight, returning on January 22, 2026 from New York to London on January 18, 2026 for 1 adults only"}]})
+if __name__ == "__main__":
+    search_result = search_agent.invoke({"messages": [{"role": "user", "content": "Find me flight, returning on January 22, 2026 from New York to London on January 18, 2026 for 1 adults only"}]})
 
-# Print the agent's response
-print(search_result)
-print(search_result["messages"][-1].content)
+    # Print the agent's response
+    print(search_result)
+    print(search_result["messages"][-1].content)
 
-search_result = search_agent.invoke({"messages": [{"role": "user", "content": "Find me hotels on January 22, 2026 in London for 1 adults only for 2 nights"}]})
+    search_result = search_agent.invoke({"messages": [{"role": "user", "content": "Find me hotels on January 22, 2026 in London for 1 adults only for 2 nights"}]})
 
-# Print the agent's response
-print(search_result)
-print(search_result["messages"][-1].content)
+    # Print the agent's response
+    print(search_result)
+    print(search_result["messages"][-1].content)

@@ -3,7 +3,7 @@ from langchain.agents import create_agent
 from langchain_core.tools import tool
 
 from DeepResearchAgent import itinerary_research_agent
-from main import llm, internet_search
+from shared import llm, internet_search
 
 travel_scout_instructions = """You are a General Travel Scout specializing in high-level travel information and guidance.
 Your role is to answer general travel questions that do NOT require detailed itinerary planning,
@@ -114,19 +114,20 @@ travel_scout = create_agent(
     tools=[internet_search, call_itinerary_research_agent]
 )
 
-travel_scout_result = travel_scout.invoke(
-    {"messages": [{"role": "user", "content": "What is the best season to travel to Jodhpur?"}]}
-)
-print(travel_scout_result["messages"][-1].content)
+if __name__ == "__main__":
+    travel_scout_result = travel_scout.invoke(
+        {"messages": [{"role": "user", "content": "What is the best season to travel to Jodhpur?"}]}
+    )
+    print(travel_scout_result["messages"][-1].content)
 
-travel_scout_result = travel_scout.invoke(
-    {"messages": [{"role": "user", "content": "Plan 2 day itinerary for Agra travel for a history & culture lover, also want to try special cusine to this city"}]}
-)
-print(travel_scout_result["messages"][-1].content)
+    travel_scout_result = travel_scout.invoke(
+        {"messages": [{"role": "user", "content": "Plan 2 day itinerary for Agra travel for a history & culture lover, also want to try special cusine to this city"}]}
+    )
+    print(travel_scout_result["messages"][-1].content)
 
-query = "Plan 2 day itinerary for Agra travel for a history & culture lover, also want to try special cusine to this city"
-for event in travel_scout.stream(
-    {"messages": [{"role": "user", "content": query}]},
-    stream_mode="values",):
-      print(event)
-      event["messages"][-1].pretty_print()
+    query = "Plan 2 day itinerary for Agra travel for a history & culture lover, also want to try special cusine to this city"
+    for event in travel_scout.stream(
+        {"messages": [{"role": "user", "content": query}]},
+        stream_mode="values",):
+          print(event)
+          event["messages"][-1].pretty_print()

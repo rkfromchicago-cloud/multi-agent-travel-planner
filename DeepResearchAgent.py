@@ -4,7 +4,7 @@ import subprocess
 from deepagents import create_deep_agent
 from dotenv import load_dotenv
 
-from main import internet_search
+from shared import internet_search
 
 load_dotenv()
 from langchain.chat_models import init_chat_model
@@ -61,16 +61,17 @@ itinerary_research_agent = create_deep_agent(
     tools=[internet_search]
 )
 
-results = itinerary_research_agent.invoke({
-    "messages":[{
-        "role": "user",
-        "content":"Plan a 5 day travel itenary for a food & historical sites lover in Tanzania"
-    }]
-})
+if __name__ == "__main__":
+    results = itinerary_research_agent.invoke({
+        "messages":[{
+            "role": "user",
+            "content":"Plan a 5 day travel itenary for a food & historical sites lover in Tanzania"
+        }]
+    })
 
-print(results["messages"][-1].content)
+    print(results["messages"][-1].content)
 
-png_bytes = itinerary_research_agent.get_graph().draw_mermaid_png()
-with open("graph.png", "wb") as f:
-    f.write(png_bytes)
-subprocess.run(["open", "graph.png"])  # opens in Preview on macOS
+    png_bytes = itinerary_research_agent.get_graph().draw_mermaid_png()
+    with open("graph.png", "wb") as f:
+        f.write(png_bytes)
+    subprocess.run(["open", "graph.png"])  # opens in Preview on macOS
