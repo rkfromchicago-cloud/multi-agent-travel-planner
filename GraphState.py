@@ -6,10 +6,10 @@ from pydantic import BaseModel, Field
 from langgraph.types import Send
 from langchain.messages import SystemMessage, ToolMessage, HumanMessage, AIMessage
 
-from DeepResearchAgent import itinerary_research_agent
-from FlightHotelSearchAgent import search_tools, flightHotelSearch_instructions
-from TravelScoutAgent import call_itinerary_research_agent, travel_scout_instructions
-from shared import llm, internet_search
+from agents.DeepResearchAgent import itinerary_research_agent
+from agents.FlightHotelSearchAgent import search_tools, flightHotelSearch_instructions
+from agents.TravelScoutAgent import call_itinerary_research_agent, travel_scout_instructions
+from utility.shared import llm, internet_search
 
 
 class AgentTask(BaseModel):

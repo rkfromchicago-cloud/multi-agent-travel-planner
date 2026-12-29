@@ -2,8 +2,8 @@
 from langchain.agents import create_agent
 from langchain_core.tools import tool
 
-from DeepResearchAgent import itinerary_research_agent
-from shared import llm, internet_search
+from agents.DeepResearchAgent import itinerary_research_agent
+from utility.shared import llm, internet_search
 
 travel_scout_instructions = """You are a General Travel Scout specializing in high-level travel information and guidance.
 Your role is to answer general travel questions that do NOT require detailed itinerary planning,

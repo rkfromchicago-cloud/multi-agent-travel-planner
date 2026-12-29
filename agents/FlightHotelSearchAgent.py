@@ -1,5 +1,5 @@
 # flightHotelSearch Agent Prompt
-from shared import llm, search_flights, search_hotels
+from utility.shared import llm, search_flights, search_hotels
 
 flightHotelSearch_instructions = """You are a travel search agent specializing in flight and hotel discovery.
 You are responsible for handling flight-only, hotel-only, and combined flight + hotel requests.
