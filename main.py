@@ -2,5 +2,5 @@
 from utility.shared import llm, internet_search
 
 if __name__ == "__main__":
-    print(llm.invoke("What is machine learning? Explain with example").content)
+    print(llm.invoke("What is machine learning? Explain with example").text)
     print(internet_search.invoke({"query": "Top travel attractions in Vienna"}))

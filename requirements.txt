@@ -5,6 +5,7 @@ deepagents>=0.7
 
 # LLM provider + tools
 langchain-openai>=1.0
+langchain-anthropic>=1.9
 langchain-tavily>=0.2
 google-search-results>=2.4   # SerpApi client; provides `from serpapi import GoogleSearch`
                              # NOTE: do NOT install the package named `serpapi` - it clashes

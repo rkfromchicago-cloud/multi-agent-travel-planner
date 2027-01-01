@@ -106,7 +106,7 @@ This helps users verify information and explore further.
 @tool("itinerary_research_agent", description="plans travel itinerary")
 def call_itinerary_research_agent(query: str):
     result = itinerary_research_agent.invoke({"messages": [{"role": "user", "content": query}]})
-    return result["messages"][-1].content
+    return result["messages"][-1].text
 
 travel_scout = create_agent(
     model=llm,
@@ -118,12 +118,12 @@ if __name__ == "__main__":
     travel_scout_result = travel_scout.invoke(
         {"messages": [{"role": "user", "content": "What is the best season to travel to Jodhpur?"}]}
     )
-    print(travel_scout_result["messages"][-1].content)
+    print(travel_scout_result["messages"][-1].text)
 
     travel_scout_result = travel_scout.invoke(
         {"messages": [{"role": "user", "content": "Plan 2 day itinerary for Agra travel for a history & culture lover, also want to try special cusine to this city"}]}
     )
-    print(travel_scout_result["messages"][-1].content)
+    print(travel_scout_result["messages"][-1].text)
 
     query = "Plan 2 day itinerary for Agra travel for a history & culture lover, also want to try special cusine to this city"
     for event in travel_scout.stream(

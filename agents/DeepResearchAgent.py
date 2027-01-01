@@ -7,13 +7,9 @@ from dotenv import load_dotenv
 from utility.shared import internet_search
 
 load_dotenv()
-from langchain.chat_models import init_chat_model
+from utility.llm_router import get_llm
 
-model=init_chat_model(
-    model=os.getenv("OPENAI_CHAT_MODEL",'gpt-4o-mini'),
-    model_provider="openai",
-    temperature=0.2
-)
+model = get_llm()  # follows the LLM_PROVIDER feature flag
 
 research_instructions = """You are a professional travel itinerary planning agent specializing exclusively in trip research and itinerary design.
 
@@ -69,7 +65,7 @@ if __name__ == "__main__":
         }]
     })
 
-    print(results["messages"][-1].content)
+    print(results["messages"][-1].text)
 
     png_bytes = itinerary_research_agent.get_graph().draw_mermaid_png()
     with open("graph.png", "wb") as f:

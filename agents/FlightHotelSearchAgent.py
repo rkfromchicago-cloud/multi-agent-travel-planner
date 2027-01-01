@@ -105,10 +105,10 @@ if __name__ == "__main__":
 
     # Print the agent's response
     print(search_result)
-    print(search_result["messages"][-1].content)
+    print(search_result["messages"][-1].text)
 
     search_result = search_agent.invoke({"messages": [{"role": "user", "content": "Find me hotels on January 22, 2026 in London for 1 adults only for 2 nights"}]})
 
     # Print the agent's response
     print(search_result)
-    print(search_result["messages"][-1].content)
+    print(search_result["messages"][-1].text)

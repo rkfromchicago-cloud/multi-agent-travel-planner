@@ -18,6 +18,16 @@ class AgentTask(BaseModel):
     user_query: str
     focus: str = ""  # What aspect this agent should focus on
 
+def add_or_reset(left: Optional[list], right: Optional[list]) -> list:
+    """Reducer: append like operator.add, but a None update clears the list.
+
+    Plain operator.add can never be emptied (an update of [] appends nothing),
+    so results from earlier turns on the same thread leaked into later answers.
+    """
+    if right is None:
+        return []
+    return (left or []) + right
+
 ##### Main Graph State ######
 
 class TravelPlannerState(TypedDict):
@@ -35,8 +45,9 @@ class TravelPlannerState(TypedDict):
     # Flag for synthesis
     requires_synthesis: bool
 
-    # Parallel agent results - KEY: uses operator.add for concurrent writes
-    agent_results: Annotated[List[dict], operator.add]
+    # Parallel agent results for the CURRENT turn. Concurrent writes are appended;
+    # the orchestrator writes None at the start of each turn to clear the last turn's results.
+    agent_results: Annotated[List[dict], add_or_reset]
 
     # Final synthesized answer
     final_answer: str
@@ -124,7 +135,8 @@ Query: "I want to visit Tokyo - book flights from NYC and create a 5-day itinera
 
     return {
         "tasks": result.tasks,
-        "requires_synthesis": result.requires_synthesis
+        "requires_synthesis": result.requires_synthesis,
+        "agent_results": None,  # new turn: drop results from previous turns on this thread
     }
 
 def dispatch_to_agents(state: TravelPlannerState):
@@ -219,8 +231,8 @@ Create a unified, helpful response:"""
     ])
 
     return {
-        "final_answer": response.content,
-        "messages": [AIMessage(content=response.content)]
+        "final_answer": response.text,
+        "messages": [AIMessage(content=response.text)]
     }
 
 # Augment the LLM with tools
@@ -281,7 +293,7 @@ def search_agent_node(state: TravelPlannerState):
         "agent_results": [{
             "agent": "search_agent",
             "focus": "flights and hotels",
-            "result": response.content
+            "result": response.text
         }] if not response.tool_calls else []
     }
 
@@ -322,7 +334,7 @@ def planner_agent_node(state: TravelPlannerState):
         "agent_results": [{
             "agent": "planner_agent",
             "focus": "travel planning and itinerary",
-            "result": response.content
+            "result": response.text
         }] if not response.tool_calls else []
     }
 

@@ -15,13 +15,10 @@ from serpapi import GoogleSearch
 from langchain_core.tools import tool
 from langchain_tavily import TavilySearch
 
-from langchain_openai import ChatOpenAI
+from utility.llm_router import get_llm
 
-
-llm=ChatOpenAI(
-        model=os.getenv('OPENAI_CHAT_MODEL','gpt-4o-mini'),
-        temperature=0.2
-    )
+# Provider is chosen by the LLM_PROVIDER feature flag (openai | anthropic).
+llm = get_llm()
 
 tavily_api_key=os.getenv('TAVILY_API_KEY','')
 
