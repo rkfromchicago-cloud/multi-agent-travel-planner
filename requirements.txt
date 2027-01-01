@@ -1,0 +1,20 @@
+# Agent frameworks
+langchain>=1.0
+langgraph>=1.0
+deepagents>=0.7
+
+# LLM provider + tools
+langchain-openai>=1.0
+langchain-tavily>=0.2
+google-search-results>=2.4   # SerpApi client; provides `from serpapi import GoogleSearch`
+                             # NOTE: do NOT install the package named `serpapi` - it clashes
+                             # with google-search-results and has no GoogleSearch class.
+
+# User interface
+streamlit>=1.40
+
+# Utilities
+pydantic>=2.0
+python-dotenv>=1.0
+langsmith>=0.4              # tracing, feedback and evaluation (LangSmith observability)
+ipython>=8.0                 # only needed for the (optional) Image/display helpers
